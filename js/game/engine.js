@@ -8,13 +8,13 @@ function reset(){people={};const hero=S.hero||'me';for(const id of PLAYABLE_HERO
   const s=NPC[id]?spots(place(id),id).at(-1):HERO_SPOTS[id];
   people[id]={x:s[0],y:s[1],at:NPC[id]?place(id):null,route:[],dir:[0,0],t:0}}}
 const inside=(r,x,y,m=0)=>x>=r[0]-m&&x<r[0]+r[2]+m&&y>=r[1]-m&&y<r[1]+r[3]+m;
-function walkable(x,y){return WALK.some(r=>inside(r,x,y))&&!SOLID.some(r=>inside(r,x,y,8))&&!Object.values(people).some(p=>{const d=Math.hypot(p.x-x,p.y-y);return d<28&&d<Math.hypot(p.x-S.x,p.y-S.y)})}
+function walkable(x,y){return WALK.some(r=>inside(r,x,y))&&!SOLID.some(r=>inside(r,x,y,SOLID_PADDING))&&!Object.values(people).some(p=>{const d=Math.hypot(p.x-x,p.y-y);return d<28&&d<Math.hypot(p.x-S.x,p.y-S.y)})}
 const thing=()=>THINGS.filter(t=>Math.hypot(t.x-S.x,t.y-S.y)<75).sort((a,b)=>Math.hypot(a.x-S.x,a.y-S.y)-Math.hypot(b.x-S.x,b.y-S.y))[0];
 function read(t,i=0){S.read=S.read||{};if(!S.read[t.n]){S.read[t.n]=1;S.xp+=5}
  const b=i+1<t.pages.length?[['Next page',()=>read(t,i+1)]]:[];show(t.n,t.pages[i]+(S.hero=='aressaga'&&!i&&NOTES[t.n]?'\n\nAressaga, as an architect: “'+NOTES[t.n]+'”':''),[...b,['Close',resume]])}
 const near=()=>Object.keys(people).find(id=>Math.hypot(people[id].x-S.x,people[id].y-S.y)<70);
 // Click-to-move: A* over a 10px grid of the static walkable area, then line-of-sight smoothing.
-const CS=10,GW=Math.ceil(MW/CS),GH=Math.ceil(MH/CS),wk=(x,y)=>WALK.some(r=>inside(r,x,y))&&!SOLID.some(r=>inside(r,x,y,8));
+const CS=10,GW=Math.ceil(MW/CS),GH=Math.ceil(MH/CS),wk=(x,y)=>WALK.some(r=>inside(r,x,y))&&!SOLID.some(r=>inside(r,x,y,SOLID_PADDING));
 function route(tx,ty){const ok=(i,j)=>wk(i*CS+CS/2,j*CS+CS/2),cl=(v,m)=>Math.min(m-1,Math.max(0,v/CS|0)),key=(i,j)=>j*GW+i;
  const si=cl(S.x,GW),sj=cl(S.y,GH);let ti=cl(tx,GW),tj=cl(ty,GH);
  if(!ok(ti,tj)){let b=1e9;for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)if(ok(i,j)){const d=Math.hypot(i*CS+5-tx,j*CS+5-ty);if(d<b){b=d;ti=i;tj=j}}}
@@ -36,7 +36,7 @@ function show(title,text,btns,face){run=false;keys={};path=[];goal=null;mark=nul
 function resume(){$('modal').hidden=true;run=started=true;$('hud').hidden=false}
 function load(){try{const d=JSON.parse(localStorage.getItem('academia'));if(d&&d.friend){const f=fresh();return{...f,...d,friend:{...f.friend,...d.friend},quiz:d.quiz||{},convo:d.convo||{},jp:{...f.jp,...(d.jp||{})}}}}catch(e){}return null}
 function save(){let ok=true;try{localStorage.setItem('academia',JSON.stringify(S))}catch(e){ok=false}show('Save',ok?TEXT.saved:TEXT.saveFailed,[['Continue',resume]])}
-function begin(d){S=d||fresh();reset();if(!walkable(S.x,S.y)){S.x=START[0];S.y=START[1]}resume()}
+function begin(d){S=d||fresh();skipSelfQuestSteps();reset();if(!walkable(S.x,S.y)){S.x=START[0];S.y=START[1]}resume()}
 function menu(){started=false;$('hud').hidden=true;const d=load();show(TEXT.title,TEXT.subtitle+'\n\n'+TEXT.controls,[['New Game',choose],...(d?[['Continue',()=>begin(d)]]:[])])}
 function choose(){show('Choose a character to play','',[...PLAYABLE_HEROES.map(id=>[TEXT.heroNames[id],()=>begin({...fresh(),hero:id})]),['Back',menu]]);
  const box=$('box');box.className='hero-pick';

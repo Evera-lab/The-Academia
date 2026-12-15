@@ -20,7 +20,7 @@ function journal(){const hid=S.hero||'me',lv=1+(S.xp/100|0),total=Object.keys(NP
     sec(b,'Quizzes mastered',el('div','',total+' of '+all));
     sec(b,'Objects read',el('div','',Object.keys(S.read||{}).length+' of '+THINGS.filter(t=>t.pages).length));
     sec(b,'Japanese',el('div','',jpRank().r[1]+' '+jpRank().r[2]+' · '+jpMastered()+' items mastered'));
-    sec(b,'Inventory',el('div','',S.step==4?'Academy Crest':'empty'))},
+    sec(b,'Inventory',el('div','',S.step>=STEPS.length?'Academy Crest':'empty'))},
     [['日本語 Japanese',japaneseHub,'go'],['Characters',roster],['Close',resume]])}
 
 function roster(){panel('Characters',b=>{
