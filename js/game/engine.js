@@ -61,8 +61,8 @@ function update(dt){S.min+=dt*2;if(S.min>=1440){S.min-=1440;S.day++}
    if(d<=s){p.x=w[0];p.y=w[1];p.route.shift()}else{p.x+=ex/d*s;p.y+=ey/d*s;p.dir=Math.abs(ex)>Math.abs(ey)?[Math.sign(ex),0]:[0,Math.sign(ey)]}}
   p.t=p.dir[0]||p.dir[1]?p.t+dt*8:0}}
 function draw(){const W=cv.clientWidth,H=cv.clientHeight,r=devicePixelRatio||1;if(cv.width!=W*r|0||cv.height!=H*r|0){cv.width=W*r;cv.height=H*r}
- const z=Math.max(W/MW,H/MH,Math.min(1.6,Math.max(.9,W/800))),vw=W/z,vh=H/z;
- const cx=Math.max(0,Math.min(MW-vw,S.x-vw/2)),cy=Math.max(0,Math.min(MH-vh,S.y-50-vh/2));
+ const z=Math.min(1,W/MW,H/MH),vw=W/z,vh=H/z;
+ const cx=(MW-vw)/2,cy=(MH-vh)/2;
  cam={z,cx,cy};g.setTransform(r*z,0,0,r*z,-cx*r*z,-cy*r*z);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(pics.map,0,0,MW,MH);g.imageSmoothingEnabled=false;
  if(mark){const p=1+Math.sin(last/160)*.18;g.strokeStyle='rgba(255,224,138,.95)';g.lineWidth=2.5;g.beginPath();g.ellipse(mark[0],mark[1],16*p,7*p,0,0,7);g.stroke();g.fillStyle='rgba(255,224,138,.35)';g.fill()}
  const list=PROPS.map(([y,p])=>[y,()=>{g.save();g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.clip();g.drawImage(pics.map,0,0,MW,MH);g.restore()}]);
