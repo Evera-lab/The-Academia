@@ -31,6 +31,10 @@ function talk(id){const n=NPC[id];
   b.push(['Profile',()=>profile(id,()=>talk(id))],['Goodbye',resume]);
   show(n.name+', '+n.role+' · '+stage(S.friend[id]),line,b,pics[id].portrait)}
 
+function interact(id){if(NPC[id])return talk(id);
+ const line=id=='me'?'Hi! I’m the new student. I’m still figuring out my place here. Thanks for stopping by.':'Hello! I’m Aressaga, the academy’s architect. I’m always happy to talk about the school’s design.';
+ show(characterName(id),line,[['Goodbye',resume]],pics[id].portrait)}
+
 function chat(id){const n=NPC[id],t=topics(id);
   if(!t.length)return show(n.name,S.friend[id]<=-10?TEXT.noTopicsLow:TEXT.noTopics,[['Back',()=>talk(id)]],pics[id].portrait);
   show(n.name,'What would you like to talk about?',[...shuffle(t).slice(0,3).map(c=>[c.title,()=>topic(id,c)]),['Back',()=>talk(id)]],pics[id].portrait)}

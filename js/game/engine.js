@@ -4,13 +4,15 @@ const fresh=()=>({day:1,min:480,step:0,xp:0,x:START[0],y:START[1],mastery:{},fri
 let S=fresh(),run=false,started=false,me={dir:[0,0],t:0},people={},keys={},pics={},last=0,path=[],goal=null,mark=null,cam={z:1,cx:0,cy:0};
 const place=id=>NPC[id].sch.reduce((p,e)=>S.min/60>=e[0]?e[1]:p,NPC[id].sch.at(-1)[1]);
 const spots=(p,id)=>p=='hall'?[PATH.hall[id]]:PATH[p];
-function reset(){for(const id in NPC){const p=place(id),s=spots(p,id).at(-1);people[id]={x:s[0],y:s[1],at:p,route:[],dir:[0,0],t:0}}}
+function reset(){people={};const hero=S.hero||'me';for(const id of PLAYABLE_HEROES){if(id==hero)continue;
+  const s=NPC[id]?spots(place(id),id).at(-1):HERO_SPOTS[id];
+  people[id]={x:s[0],y:s[1],at:NPC[id]?place(id):null,route:[],dir:[0,0],t:0}}}
 const inside=(r,x,y,m=0)=>x>=r[0]-m&&x<r[0]+r[2]+m&&y>=r[1]-m&&y<r[1]+r[3]+m;
 function walkable(x,y){return WALK.some(r=>inside(r,x,y))&&!SOLID.some(r=>inside(r,x,y,8))&&!Object.values(people).some(p=>{const d=Math.hypot(p.x-x,p.y-y);return d<28&&d<Math.hypot(p.x-S.x,p.y-S.y)})}
 const thing=()=>THINGS.filter(t=>Math.hypot(t.x-S.x,t.y-S.y)<75).sort((a,b)=>Math.hypot(a.x-S.x,a.y-S.y)-Math.hypot(b.x-S.x,b.y-S.y))[0];
 function read(t,i=0){S.read=S.read||{};if(!S.read[t.n]){S.read[t.n]=1;S.xp+=5}
  const b=i+1<t.pages.length?[['Next page',()=>read(t,i+1)]]:[];show(t.n,t.pages[i]+(S.hero=='aressaga'&&!i&&NOTES[t.n]?'\n\nAressaga, as an architect: “'+NOTES[t.n]+'”':''),[...b,['Close',resume]])}
-const near=()=>Object.keys(NPC).find(id=>Math.hypot(people[id].x-S.x,people[id].y-S.y)<70);
+const near=()=>Object.keys(people).find(id=>Math.hypot(people[id].x-S.x,people[id].y-S.y)<70);
 // Click-to-move: A* over a 10px grid of the static walkable area, then line-of-sight smoothing.
 const CS=10,GW=Math.ceil(MW/CS),GH=Math.ceil(MH/CS),wk=(x,y)=>WALK.some(r=>inside(r,x,y))&&!SOLID.some(r=>inside(r,x,y,8));
 function route(tx,ty){const ok=(i,j)=>wk(i*CS+CS/2,j*CS+CS/2),cl=(v,m)=>Math.min(m-1,Math.max(0,v/CS|0)),key=(i,j)=>j*GW+i;
@@ -53,34 +55,35 @@ function update(dt){S.min+=dt*2;if(S.min>=1440){S.min-=1440;S.day++}
   if(d<=s){S.x=w[0];S.y=w[1];path.shift()}else{S.x+=ex/d*s;S.y+=ey/d*s;me.dir=Math.abs(ex)>Math.abs(ey)?[Math.sign(ex),0]:[0,Math.sign(ey)]}me.t+=dt*8}else{me.dir=[0,0];me.t=0;mark=null}
  if(goal){const n=goal.npc;let ok=n?Math.hypot(people[n].x-S.x,people[n].y-S.y)<62:!path.length;
   if(!ok&&!path.length){path=route(people[n].x,people[n].y);ok=!path.length}
-  if(ok){const o=goal.obj;goal=null;path=[];me.dir=[0,0];if(n)talk(n);else if(o)o.action?window[o.action]():read(o)}}
- for(const id in people){const p=people[id],to=place(id);
+  if(ok){const o=goal.obj;goal=null;path=[];me.dir=[0,0];if(n)interact(n);else if(o)o.action?window[o.action]():read(o)}}
+ for(const id in people){if(!NPC[id])continue;const p=people[id],to=place(id);
   if(to!=p.at&&!p.route.length){p.route=[...(p.at=='hall'?[]:[...PATH[p.at]].reverse()),HUB,...spots(to,id)];p.at=to}
   p.dir=[0,0];const w=p.route[0];
   if(w&&Math.hypot(p.x-S.x,p.y-S.y)>60){const ex=w[0]-p.x,ey=w[1]-p.y,d=Math.hypot(ex,ey),s=80*dt;
    if(d<=s){p.x=w[0];p.y=w[1];p.route.shift()}else{p.x+=ex/d*s;p.y+=ey/d*s;p.dir=Math.abs(ex)>Math.abs(ey)?[Math.sign(ex),0]:[0,Math.sign(ey)]}}
   p.t=p.dir[0]||p.dir[1]?p.t+dt*8:0}}
 function draw(){const W=cv.clientWidth,H=cv.clientHeight,r=devicePixelRatio||1;if(cv.width!=W*r|0||cv.height!=H*r|0){cv.width=W*r;cv.height=H*r}
- const z=Math.max(W/MW,H/MH,Math.min(1.6,Math.max(.9,W/800))),vw=W/z,vh=H/z;
- const cx=Math.max(0,Math.min(MW-vw,S.x-vw/2)),cy=Math.max(0,Math.min(MH-vh,S.y-50-vh/2));
+ const z=Math.max(W/MW,H/MH),vw=W/z,vh=H/z;
+ const cx=(MW-vw)/2,cy=(MH-vh)/2;
  cam={z,cx,cy};g.setTransform(r*z,0,0,r*z,-cx*r*z,-cy*r*z);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(pics.map,0,0,MW,MH);g.imageSmoothingEnabled=false;
  if(mark){const p=1+Math.sin(last/160)*.18;g.strokeStyle='rgba(255,224,138,.95)';g.lineWidth=2.5;g.beginPath();g.ellipse(mark[0],mark[1],16*p,7*p,0,0,7);g.stroke();g.fillStyle='rgba(255,224,138,.35)';g.fill()}
  const list=PROPS.map(([y,p])=>[y,()=>{g.save();g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.clip();g.drawImage(pics.map,0,0,MW,MH);g.restore()}]);
- for(const id in people)list.push([people[id].y,()=>actor(people[id],pics[id],NPC[id].name)]);
+ for(const id in people)list.push([people[id].y,()=>actor(people[id],pics[id],NPC[id]?.name||characterName(id))]);
  for(const t of THINGS)list.push([2000,()=>{g.fillStyle='#ffe08a';g.strokeStyle='#1b1a33';g.lineWidth=4;g.font='18px Georgia';g.textAlign='center';const y=t.y-45+Math.sin(last/300)*3;g.strokeText('✦',t.x,y);g.fillText('✦',t.x,y)}]);
- list.push([S.y,()=>actor({...me,x:S.x,y:S.y},pics[S.hero||'me'])]);list.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
+ const hero=S.hero||'me';list.push([S.y,()=>actor({...me,x:S.x,y:S.y},pics[hero],characterName(hero))]);list.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
  g.fillStyle='rgba(255,243,210,.55)';for(let i=0;i<28;i++){const t=last/5000+i*7.3;g.fillRect((i*97+Math.sin(t*2)*26+last/70)%MW,110+((i*53+last/28)%380),1.6,1.6)}
  const h=S.min/60,dark=Math.max(0,Math.min(1,Math.max(h-17,7-h)/3));
  g.globalCompositeOperation='multiply';g.fillStyle=`rgb(${255-140*dark},${255-132*dark},${255-64*dark})`;g.fillRect(cx,cy,vw,vh);g.globalCompositeOperation='source-over'}
+function characterName(id){return id=='me'?'New student':id=='aressaga'?'Aressaga':NPC[id].name}
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(run)update(dt);draw();
- const n=run&&near(),o=run&&!n&&thing();$('act').hidden=!n&&!o;if(n||o){const s='[F] '+(n?'Talk to '+NPC[n].name:(o.action?'Study: ':'Read: ')+o.n);if($('act').textContent!=s)$('act').textContent=s}
+ const n=run&&near(),o=run&&!n&&thing();$('act').hidden=!n&&!o;if(n||o){const s='[F] '+(n?'Talk to '+characterName(n):(o.action?'Study: ':'Read: ')+o.n);if($('act').textContent!=s)$('act').textContent=s}
  const t='Day '+S.day+'  '+String(S.min/60|0).padStart(2,'0')+':'+String(S.min%60|0).padStart(2,'0')+'\n'+GOAL[S.step];if($('info').textContent!=t)$('info').textContent=t;requestAnimationFrame(frame)}
-const act=()=>{if(!run)return;const n=near(),o=thing();if(n)talk(n);else if(o)o.action?window[o.action]():read(o)};
+const act=()=>{if(!run)return;const n=near(),o=thing();if(n)interact(n);else if(o)o.action?window[o.action]():read(o)};
 onkeydown=e=>{const k=e.key.toLowerCase();if(k.startsWith('arrow'))e.preventDefault();keys[k]=true;if(e.repeat||!started)return;
  if(k=='f')act();if(k=='j')run?journal():resume();if(k=='c')run?roster():resume();if(k=='k')run?japaneseHub():resume();if(k=='escape')run?pause():resume()};
 onkeyup=e=>keys[e.key.toLowerCase()]=false;onblur=()=>keys={};
 cv.addEventListener('pointerdown',e=>{if(!run)return;const rc=cv.getBoundingClientRect(),wx=cam.cx+(e.clientX-rc.left)/cam.z,wy=cam.cy+(e.clientY-rc.top)/cam.z;
- const id=Object.keys(NPC).find(i=>{const p=people[i];return Math.abs(p.x-wx)<32&&wy>p.y-125&&wy<p.y+14}),
+ const id=Object.keys(people).find(i=>{const p=people[i];return Math.abs(p.x-wx)<32&&wy>p.y-125&&wy<p.y+14}),
   o=id?null:THINGS.filter(t=>Math.hypot(t.x-wx,t.y-35-wy)<52).sort((a,b)=>Math.hypot(a.x-wx,a.y-35-wy)-Math.hypot(b.x-wx,b.y-35-wy))[0];
  if(id){goal={npc:id};path=route(people[id].x,people[id].y);mark=null}else if(o){goal={obj:o};path=route(o.x,o.y);mark=null}
  else{goal=null;path=route(wx,wy);mark=path.length?path[path.length-1].slice():null}});
