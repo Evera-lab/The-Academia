@@ -1,6 +1,7 @@
 // World / background: map size, walkable areas, collisions, NPC routes and map layers.
 const PLACE={hall:'Grand Hall',terrace:'East Language Classroom',lounge:'West Reading Nook',garden:'East Study Tables'};
 const MW=1672,MH=941,START=[830,735];
+const HERO_SPOTS={me:[760,470],aressaga:[920,470]};
 const WALK=[
   [0,300,610,140],[555,400,85,90],[0,460,620,305],
   [610,300,480,480],[1060,400,80,90],
