@@ -12,7 +12,7 @@ function walkable(x,y){return WALK.some(r=>inside(r,x,y))&&!SOLID.some(r=>inside
 const thing=()=>THINGS.filter(t=>Math.hypot(t.x-S.x,t.y-S.y)<75).sort((a,b)=>Math.hypot(a.x-S.x,a.y-S.y)-Math.hypot(b.x-S.x,b.y-S.y))[0];
 function read(t,i=0){S.read=S.read||{};if(!S.read[t.n]){S.read[t.n]=1;S.xp+=5}
  const b=i+1<t.pages.length?[['Next page',()=>read(t,i+1)]]:[];show(t.n,t.pages[i]+(S.hero=='aressaga'&&!i&&NOTES[t.n]?'\n\nAressaga, as an architect: “'+NOTES[t.n]+'”':''),[...b,['Close',resume]])}
-const near=()=>Object.keys(NPC).find(id=>people[id]&&Math.hypot(people[id].x-S.x,people[id].y-S.y)<70);
+const near=()=>Object.keys(people).find(id=>Math.hypot(people[id].x-S.x,people[id].y-S.y)<70);
 // Click-to-move: A* over a 10px grid of the static walkable area, then line-of-sight smoothing.
 const CS=10,GW=Math.ceil(MW/CS),GH=Math.ceil(MH/CS),wk=(x,y)=>WALK.some(r=>inside(r,x,y))&&!SOLID.some(r=>inside(r,x,y,8));
 function route(tx,ty){const ok=(i,j)=>wk(i*CS+CS/2,j*CS+CS/2),cl=(v,m)=>Math.min(m-1,Math.max(0,v/CS|0)),key=(i,j)=>j*GW+i;
@@ -55,7 +55,7 @@ function update(dt){S.min+=dt*2;if(S.min>=1440){S.min-=1440;S.day++}
   if(d<=s){S.x=w[0];S.y=w[1];path.shift()}else{S.x+=ex/d*s;S.y+=ey/d*s;me.dir=Math.abs(ex)>Math.abs(ey)?[Math.sign(ex),0]:[0,Math.sign(ey)]}me.t+=dt*8}else{me.dir=[0,0];me.t=0;mark=null}
  if(goal){const n=goal.npc;let ok=n?Math.hypot(people[n].x-S.x,people[n].y-S.y)<62:!path.length;
   if(!ok&&!path.length){path=route(people[n].x,people[n].y);ok=!path.length}
-  if(ok){const o=goal.obj;goal=null;path=[];me.dir=[0,0];if(n)talk(n);else if(o)o.action?window[o.action]():read(o)}}
+  if(ok){const o=goal.obj;goal=null;path=[];me.dir=[0,0];if(n)interact(n);else if(o)o.action?window[o.action]():read(o)}}
  for(const id in people){if(!NPC[id])continue;const p=people[id],to=place(id);
   if(to!=p.at&&!p.route.length){p.route=[...(p.at=='hall'?[]:[...PATH[p.at]].reverse()),HUB,...spots(to,id)];p.at=to}
   p.dir=[0,0];const w=p.route[0];
@@ -76,14 +76,14 @@ function draw(){const W=cv.clientWidth,H=cv.clientHeight,r=devicePixelRatio||1;i
  g.globalCompositeOperation='multiply';g.fillStyle=`rgb(${255-140*dark},${255-132*dark},${255-64*dark})`;g.fillRect(cx,cy,vw,vh);g.globalCompositeOperation='source-over'}
 function characterName(id){return id=='me'?'New student':id=='aressaga'?'Aressaga':NPC[id].name}
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(run)update(dt);draw();
- const n=run&&near(),o=run&&!n&&thing();$('act').hidden=!n&&!o;if(n||o){const s='[F] '+(n?'Talk to '+NPC[n].name:(o.action?'Study: ':'Read: ')+o.n);if($('act').textContent!=s)$('act').textContent=s}
+ const n=run&&near(),o=run&&!n&&thing();$('act').hidden=!n&&!o;if(n||o){const s='[F] '+(n?'Talk to '+characterName(n):(o.action?'Study: ':'Read: ')+o.n);if($('act').textContent!=s)$('act').textContent=s}
  const t='Day '+S.day+'  '+String(S.min/60|0).padStart(2,'0')+':'+String(S.min%60|0).padStart(2,'0')+'\n'+GOAL[S.step];if($('info').textContent!=t)$('info').textContent=t;requestAnimationFrame(frame)}
-const act=()=>{if(!run)return;const n=near(),o=thing();if(n)talk(n);else if(o)o.action?window[o.action]():read(o)};
+const act=()=>{if(!run)return;const n=near(),o=thing();if(n)interact(n);else if(o)o.action?window[o.action]():read(o)};
 onkeydown=e=>{const k=e.key.toLowerCase();if(k.startsWith('arrow'))e.preventDefault();keys[k]=true;if(e.repeat||!started)return;
  if(k=='f')act();if(k=='j')run?journal():resume();if(k=='c')run?roster():resume();if(k=='k')run?japaneseHub():resume();if(k=='escape')run?pause():resume()};
 onkeyup=e=>keys[e.key.toLowerCase()]=false;onblur=()=>keys={};
 cv.addEventListener('pointerdown',e=>{if(!run)return;const rc=cv.getBoundingClientRect(),wx=cam.cx+(e.clientX-rc.left)/cam.z,wy=cam.cy+(e.clientY-rc.top)/cam.z;
- const id=Object.keys(NPC).find(i=>{const p=people[i];return p&&Math.abs(p.x-wx)<32&&wy>p.y-125&&wy<p.y+14}),
+ const id=Object.keys(people).find(i=>{const p=people[i];return Math.abs(p.x-wx)<32&&wy>p.y-125&&wy<p.y+14}),
   o=id?null:THINGS.filter(t=>Math.hypot(t.x-wx,t.y-35-wy)<52).sort((a,b)=>Math.hypot(a.x-wx,a.y-35-wy)-Math.hypot(b.x-wx,b.y-35-wy))[0];
  if(id){goal={npc:id};path=route(people[id].x,people[id].y);mark=null}else if(o){goal={obj:o};path=route(o.x,o.y);mark=null}
  else{goal=null;path=route(wx,wy);mark=path.length?path[path.length-1].slice():null}});
