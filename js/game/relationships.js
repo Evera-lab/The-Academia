@@ -13,7 +13,7 @@ function mood(id,d){const n=NPC[id],a=S.friend[id],s0=stageIdx(a);
   const s1=stageIdx(S.friend[id]);if(s1!=s0)t+='\n'+(s1>s0?'★ Bond improved: ':'▼ Bond dropped: ')+stage(S.friend[id]);
   return t}
 function gainXp(n){const a=1+(S.xp/100|0);S.xp+=n;const b=1+(S.xp/100|0);return b>a?'\n★ Level up! You are now level '+b+'.':''}
-function advance(id){S.step++;gainXp(25);mood(id,15);if(S.step==4)S.xp+=100}
+function advance(id){S.step++;skipSelfQuestSteps();gainXp(25);mood(id,15);if(S.step>=STEPS.length)S.xp+=100}
 
 const greeting=id=>{const n=NPC[id],a=S.friend[id];return a<=-10?n.cold:n.talk[a<25?0:a<55?1:2]};
 
@@ -24,7 +24,7 @@ function topics(id){const a=S.friend[id],low=a<=-10,done=S.convo[id]||{};
 function talk(id){const n=NPC[id];
   if(S.talked[id]!=S.day){S.talked[id]=S.day;if(S.friend[id]>-10)mood(id,2)}
   let line=greeting(id),b=[];const q=STEPS[S.step]==id;
-  if(q&&S.step==0){line+='\n\n'+TEXT.questIntro;b.push(['I’d love to help',()=>{advance(id);resume()}])}
+  if(q&&S.step==0){line+='\n\n'+questIntro();b.push(['I’d love to help',()=>{advance(id);resume()}])}
   else{if(q)b.push(['Help out (quest)',()=>questAsk(id)]);
     b.push([S.friend[id]<=-10?'Try to make peace':'Chat',()=>chat(id)]);
     if(S.friend[id]>-25)b.push(['Study session',()=>studyStart(id)])}

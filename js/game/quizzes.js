@@ -12,7 +12,7 @@ function ask(id,item,o,tries=0){const n=NPC[id];
 function questAsk(id){const item=QUIZ[id].quest;
   ask(id,item,{head:NPC[id].role+' · Quest',right:()=>{
     if(S.step>0&&STEPS[S.step]==id)advance(id);
-    show('Correct!',item.hint+(S.step==4?'\n\n'+TEXT.questDone:''),[['Continue',resume]],pics[id].portrait)}})}
+    show('Correct!',item.hint+(S.step>=STEPS.length?'\n\n'+TEXT.questDone:''),[['Continue',resume]],pics[id].portrait)}})}
 
 function studyStart(id){S.quiz[id]=S.quiz[id]||{};const bank=QUIZ[id].bank;
   let pool=bank.map((q,i)=>i).filter(i=>!S.quiz[id][i]);const review=!pool.length;

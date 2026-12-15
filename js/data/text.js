@@ -20,7 +20,6 @@ const TEXT={
     evelyn:'Evelyn, Storyteller',
     felix:'Felix, Scientist'
   },
-  questIntro:'Help me write the welcome note! First ask Arthur to count our books, then ask Felix about our plants.',
   questDone:'Quest complete! You received the Academy Crest.',
   saved:'Game saved in this browser.',
   saveFailed:'This browser did not allow saving.'
