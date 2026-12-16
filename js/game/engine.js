@@ -37,7 +37,6 @@ function resume(){$('modal').hidden=true;run=started=true;$('hud').hidden=false}
 function load(){try{const d=JSON.parse(localStorage.getItem('academia'));if(d&&d.friend){const f=fresh();return{...f,...d,friend:{...f.friend,...d.friend},quiz:d.quiz||{},convo:d.convo||{},jp:{...f.jp,...(d.jp||{})}}}}catch(e){}return null}
 function save(){let ok=true;try{localStorage.setItem('academia',JSON.stringify(S))}catch(e){ok=false}show('Save',ok?TEXT.saved:TEXT.saveFailed,[['Continue',resume]])}
 function begin(d){S=d||fresh();reset();if(!walkable(S.x,S.y)){S.x=START[0];S.y=START[1]}resume()}
-function menu(){started=false;$('hud').hidden=true;const d=load();show(TEXT.title,TEXT.subtitle+'\n\n'+TEXT.controls,[['New Game',choose],...(d?[['Continue',()=>begin(d)]]:[])])}
 function choose(){show('Choose a character to play','',[...PLAYABLE_HEROES.map(id=>[TEXT.heroNames[id],()=>begin({...fresh(),hero:id})]),['Back',menu]]);
  const box=$('box');box.className='hero-pick';
  [...box.querySelectorAll('button')].slice(0,PLAYABLE_HEROES.length).forEach((b,i)=>{
