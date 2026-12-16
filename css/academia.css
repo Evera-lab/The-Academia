@@ -58,7 +58,7 @@ button{font:inherit;color:#f4ead5;background:#393a66;border:2px solid #c9a35c;bo
 .jopt{font-size:17px}.jopt.kj{font-size:34px;line-height:1.2}
 #box.jp .spk{width:auto;margin:6px auto;padding:4px 16px}
 /* Title screen */
-#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;overflow:hidden}
+#title{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;overflow:hidden}
 #title .bg{position:absolute;inset:0;background:linear-gradient(#15142866,#151428ee),url(../assets/places/grand-fantasy-language-academy.webp) center/cover;animation:drift 30s ease-in-out infinite alternate}
 #title img{position:relative;width:min(640px,92%,100vh)}
 #title nav{position:relative;display:flex;flex-direction:column;gap:10px;width:min(260px,70%)}
