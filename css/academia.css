@@ -57,3 +57,24 @@ button{font:inherit;color:#f4ead5;background:#393a66;border:2px solid #c9a35c;bo
 .opts.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.opts.grid button{margin-top:0!important}
 .jopt{font-size:17px}.jopt.kj{font-size:34px;line-height:1.2}
 #box.jp .spk{width:auto;margin:6px auto;padding:4px 16px}
+/* Title screen */
+#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;overflow:hidden}
+#title .bg{position:absolute;inset:0;background:linear-gradient(#15142866,#151428ee),url(../assets/places/grand-fantasy-language-academy.webp) center/cover;animation:drift 30s ease-in-out infinite alternate}
+#title img{position:relative;width:min(640px,92%,100vh)}
+#title nav{position:relative;display:flex;flex-direction:column;gap:10px;width:min(260px,70%)}
+#title button{background:#232445e6;letter-spacing:.06em}
+#title button:hover:enabled,#title button:focus-visible{background:#c9a35c;color:#1b1430;outline:2px solid #fff0bd}
+#title button:disabled{opacity:.4;cursor:default}
+@keyframes drift{to{transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){#title .bg{animation:none}}
+/* Bottom dialogue panel */
+#modal.talk{align-items:flex-end;background:none}
+#modal.talk #box{width:min(900px,calc(100% - 16px));max-height:40%;margin-bottom:8px;padding:12px 16px;background:#232445f2}
+#modal.talk #box>button{display:inline-block;width:auto;margin:6px 6px 0 0}
+/* Large portrait that blends into the dialogue panel */
+#modal.talk #box:has(>img){position:relative;overflow:visible;min-height:170px;padding-right:310px}
+#modal.talk #box>img{position:absolute;float:none;right:4px;bottom:0;width:auto;height:370px;max-height:58vh;margin:0;pointer-events:none;
+  --fade:linear-gradient(to top,transparent,#000 24%),linear-gradient(to right,transparent,#000 12%,#000 88%,transparent);
+  -webkit-mask-image:var(--fade);mask-image:var(--fade);-webkit-mask-composite:source-in;mask-composite:intersect;
+  filter:drop-shadow(0 0 10px #15142899)}
+@media(max-width:600px){#modal.talk #box:has(>img){padding-right:125px}#modal.talk #box>img{height:200px;right:-6px}}
