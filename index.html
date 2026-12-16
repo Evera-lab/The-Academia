@@ -3,7 +3,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap"><link rel="stylesheet" href="css/academia.css"></head><body><div id="game"><canvas id="c"></canvas>
 <div id="hud" hidden><div id="info"></div><div><button id="jpb">日本語</button><button id="cb">People</button><button id="jb">Journal</button><button id="mb">Menu</button></div></div>
-<button id="act" hidden>Talk</button><div id="modal"><div id="box"></div></div></div>
+<button id="act" hidden>Talk</button><div id="title" hidden><div class="bg"></div><img src="assets/ui/logo.svg" alt="The Academia: A Living World of Knowledge"><nav><button id="t-new">New Game</button><button id="t-cont">Continue</button><button id="t-how">How to Play</button></nav></div>
+<div id="modal"><div id="box"></div></div></div>
 <script src="js/data/images.js"></script>
 <script src="js/data/text.js"></script>
 <script src="js/characters/characters.js"></script>
@@ -19,6 +20,8 @@
 <script src="js/game/quizzes.js"></script>
 <script src="js/game/japanese.js"></script>
 <script src="js/ui/characters.js"></script>
+<script src="js/ui/title.js"></script>
+<script src="js/ui/talk.js"></script>
 <script src="js/main.js"></script>
 <!-- engine -->
 
